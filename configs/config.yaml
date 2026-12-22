@@ -1,0 +1,57 @@
+seed: 42
+image_size: 224
+
+paths:
+  raw_dir: data/raw
+  combined_dir: data/combined
+  model_dir: model
+  results_dir: results
+
+splits:
+  train: 0.70
+  val: 0.15
+  test: 0.15
+
+hardware:
+  amp: true
+  num_workers: 2
+  pin_memory: true
+
+training:
+  teacher:
+    backbone: resnet34
+    epochs: 22
+    freeze_epochs: 3
+    batch_size: 16
+    lr_head: 0.0003
+    lr_backbone: 0.00003
+    weight_decay: 0.01
+    label_smoothing: 0.05
+    seg_weight: 1.0
+  student:
+    backbone: efficientnet_b0
+    epochs: 22
+    freeze_epochs: 2
+    batch_size: 16
+    lr_head: 0.0004
+    lr_backbone: 0.00005
+    weight_decay: 0.01
+    label_smoothing: 0.05
+    kd_temp: 4.0
+    kd_cls_weight: 0.5
+    kd_seg_weight: 0.5
+  transformer:
+    backbone: deit_tiny_patch16_224
+    epochs: 20
+    freeze_epochs: 3
+    batch_size: 32
+    lr_head: 0.0003
+    lr_backbone: 0.00002
+    weight_decay: 0.02
+    label_smoothing: 0.05
+  mlp:
+    epochs: 30
+    batch_size: 64
+    lr: 0.001
+    weight_decay: 0.001
+    dropout: 0.3

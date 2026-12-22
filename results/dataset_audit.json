@@ -1,0 +1,100 @@
+{
+  "passed": true,
+  "total_images": 2341,
+  "total_masks": 1151,
+  "overall_mask_coverage": 0.4917,
+  "splits": {
+    "train": {
+      "normal": 1012,
+      "glaucoma": 574,
+      "total": 1586,
+      "masks": 805,
+      "glaucoma_ratio": 0.3619,
+      "mask_coverage": 0.5076
+    },
+    "val": {
+      "normal": 210,
+      "glaucoma": 119,
+      "total": 329,
+      "masks": 172,
+      "glaucoma_ratio": 0.3617,
+      "mask_coverage": 0.5228
+    },
+    "test": {
+      "normal": 273,
+      "glaucoma": 153,
+      "total": 426,
+      "masks": 174,
+      "glaucoma_ratio": 0.3592,
+      "mask_coverage": 0.4085
+    }
+  },
+  "datasets": {
+    "ACRIMA": {
+      "train": 493,
+      "val": 106,
+      "test": 106,
+      "normal": 309,
+      "glaucoma": 396,
+      "masks": 0
+    },
+    "DRISHTI-GS": {
+      "train": 70,
+      "val": 15,
+      "test": 16,
+      "normal": 31,
+      "glaucoma": 70,
+      "masks": 101
+    },
+    "ORIGA-650": {
+      "train": 455,
+      "val": 97,
+      "test": 98,
+      "normal": 482,
+      "glaucoma": 168,
+      "masks": 650
+    },
+    "REFUGE2": {
+      "train": 280,
+      "val": 60,
+      "test": 60,
+      "normal": 360,
+      "glaucoma": 40,
+      "masks": 400
+    },
+    "RIM-ONE_DL": {
+      "train": 288,
+      "val": 51,
+      "test": 146,
+      "normal": 313,
+      "glaucoma": 172,
+      "masks": 0
+    }
+  },
+  "cdr_by_label": {
+    "normal": {
+      "count": 873,
+      "mean": 0.5109,
+      "std": 0.098,
+      "min": 0.161,
+      "max": 0.9629
+    },
+    "glaucoma": {
+      "count": 278,
+      "mean": 0.7056,
+      "std": 0.1118,
+      "min": 0.3647,
+      "max": 0.9214
+    }
+  },
+  "checks": {
+    "no_corrupt_images": true,
+    "no_invalid_masks": true,
+    "no_empty_region_masks": true,
+    "all_splits_non_empty": true,
+    "val_test_have_masks": true
+  },
+  "corrupt_images": [],
+  "invalid_masks": [],
+  "empty_region_masks": []
+}
