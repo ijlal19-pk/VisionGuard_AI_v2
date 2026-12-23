@@ -1,0 +1,461 @@
+{
+  "generated_at": "2026-12-23T12:23:07.182451+00:00",
+  "models": {
+    "mlp": {
+      "model": "mlp_baseline",
+      "params": 511234,
+      "size_mb": 1.97,
+      "latency_ms": 0.33,
+      "loss": 0.281,
+      "accuracy": 0.9061,
+      "precision": 0.9124,
+      "recall": 0.817,
+      "sensitivity": 0.817,
+      "specificity": 0.956,
+      "f1": 0.8621,
+      "auc_roc": 0.9626,
+      "confusion_matrix": [
+        [
+          261,
+          12
+        ],
+        [
+          28,
+          125
+        ]
+      ],
+      "per_dataset": {
+        "ACRIMA": {
+          "count": 106,
+          "accuracy": 0.9906,
+          "auc_roc": 0.9996
+        },
+        "DRISHTI-GS": {
+          "count": 16,
+          "accuracy": 1.0,
+          "auc_roc": 1.0
+        },
+        "ORIGA-650": {
+          "count": 98,
+          "accuracy": 0.7857,
+          "auc_roc": 0.8608
+        },
+        "REFUGE2": {
+          "count": 60,
+          "accuracy": 0.9667,
+          "auc_roc": 0.9969
+        },
+        "RIM-ONE_DL": {
+          "count": 146,
+          "accuracy": 0.8904,
+          "auc_roc": 0.9513
+        }
+      },
+      "segmentation": null,
+      "train": {
+        "loss": 0.1391,
+        "accuracy": 0.9521,
+        "precision": 0.977,
+        "recall": 0.8885,
+        "f1": 0.9307,
+        "sensitivity": 0.8885,
+        "specificity": 0.9881,
+        "auc_roc": 0.9895,
+        "confusion_matrix": [
+          [
+            1000,
+            12
+          ],
+          [
+            64,
+            510
+          ]
+        ]
+      }
+    },
+    "teacher": {
+      "model": "teacher",
+      "params": 24188806,
+      "size_mb": 92.43,
+      "latency_ms": 8.26,
+      "loss": 0.3702,
+      "accuracy": 0.8991,
+      "precision": 0.8526,
+      "recall": 0.8693,
+      "sensitivity": 0.8693,
+      "specificity": 0.9158,
+      "f1": 0.8608,
+      "auc_roc": 0.964,
+      "confusion_matrix": [
+        [
+          250,
+          23
+        ],
+        [
+          20,
+          133
+        ]
+      ],
+      "per_dataset": {
+        "ACRIMA": {
+          "count": 106,
+          "accuracy": 0.9906,
+          "auc_roc": 0.9996
+        },
+        "DRISHTI-GS": {
+          "count": 16,
+          "accuracy": 1.0,
+          "auc_roc": 1.0
+        },
+        "ORIGA-650": {
+          "count": 98,
+          "accuracy": 0.7959,
+          "auc_roc": 0.8647
+        },
+        "REFUGE2": {
+          "count": 60,
+          "accuracy": 0.95,
+          "auc_roc": 0.9907
+        },
+        "RIM-ONE_DL": {
+          "count": 146,
+          "accuracy": 0.8699,
+          "auc_roc": 0.9529
+        }
+      },
+      "segmentation": {
+        "count": 174,
+        "disc_dice": 0.9487,
+        "cup_dice": 0.8678,
+        "mean_dice": 0.9083,
+        "disc_iou": 0.9032,
+        "cup_iou": 0.7721,
+        "mean_iou": 0.8376,
+        "cdr_mae": 0.0609
+      },
+      "train": {
+        "loss": 0.2765,
+        "accuracy": 0.954,
+        "precision": 0.9596,
+        "recall": 0.9111,
+        "f1": 0.9348,
+        "sensitivity": 0.9111,
+        "specificity": 0.9783,
+        "auc_roc": 0.9897,
+        "confusion_matrix": [
+          [
+            990,
+            22
+          ],
+          [
+            51,
+            523
+          ]
+        ],
+        "segmentation": {
+          "count": 805,
+          "disc_dice": 0.9489,
+          "cup_dice": 0.8699,
+          "mean_dice": 0.9094,
+          "disc_iou": 0.9039,
+          "cup_iou": 0.7761,
+          "mean_iou": 0.84,
+          "cdr_mae": 0.0608
+        }
+      }
+    },
+    "student": {
+      "model": "student",
+      "params": 6078034,
+      "size_mb": 23.49,
+      "latency_ms": 8.51,
+      "loss": 0.4874,
+      "accuracy": 0.8991,
+      "precision": 0.9435,
+      "recall": 0.7647,
+      "sensitivity": 0.7647,
+      "specificity": 0.9744,
+      "f1": 0.8448,
+      "auc_roc": 0.966,
+      "confusion_matrix": [
+        [
+          266,
+          7
+        ],
+        [
+          36,
+          117
+        ]
+      ],
+      "per_dataset": {
+        "ACRIMA": {
+          "count": 106,
+          "accuracy": 0.9811,
+          "auc_roc": 1.0
+        },
+        "DRISHTI-GS": {
+          "count": 16,
+          "accuracy": 1.0,
+          "auc_roc": 1.0
+        },
+        "ORIGA-650": {
+          "count": 98,
+          "accuracy": 0.7755,
+          "auc_roc": 0.8559
+        },
+        "REFUGE2": {
+          "count": 60,
+          "accuracy": 0.9833,
+          "auc_roc": 1.0
+        },
+        "RIM-ONE_DL": {
+          "count": 146,
+          "accuracy": 0.8767,
+          "auc_roc": 0.948
+        }
+      },
+      "segmentation": {
+        "count": 174,
+        "disc_dice": 0.9474,
+        "cup_dice": 0.8689,
+        "mean_dice": 0.9081,
+        "disc_iou": 0.901,
+        "cup_iou": 0.7733,
+        "mean_iou": 0.8372,
+        "cdr_mae": 0.0624
+      },
+      "train": {
+        "loss": 0.4028,
+        "accuracy": 0.9363,
+        "precision": 0.9683,
+        "recall": 0.8519,
+        "f1": 0.9064,
+        "sensitivity": 0.8519,
+        "specificity": 0.9842,
+        "auc_roc": 0.988,
+        "confusion_matrix": [
+          [
+            996,
+            16
+          ],
+          [
+            85,
+            489
+          ]
+        ],
+        "segmentation": {
+          "count": 805,
+          "disc_dice": 0.946,
+          "cup_dice": 0.8659,
+          "mean_dice": 0.906,
+          "disc_iou": 0.8987,
+          "cup_iou": 0.77,
+          "mean_iou": 0.8344,
+          "cdr_mae": 0.0634
+        }
+      }
+    },
+    "deit": {
+      "model": "deit_tiny",
+      "params": 5524802,
+      "size_mb": 21.13,
+      "latency_ms": 4.34,
+      "loss": 0.3057,
+      "accuracy": 0.9178,
+      "precision": 0.9214,
+      "recall": 0.8431,
+      "sensitivity": 0.8431,
+      "specificity": 0.9597,
+      "f1": 0.8805,
+      "auc_roc": 0.9637,
+      "confusion_matrix": [
+        [
+          262,
+          11
+        ],
+        [
+          24,
+          129
+        ]
+      ],
+      "per_dataset": {
+        "ACRIMA": {
+          "count": 106,
+          "accuracy": 0.9811,
+          "auc_roc": 0.9989
+        },
+        "DRISHTI-GS": {
+          "count": 16,
+          "accuracy": 0.875,
+          "auc_roc": 1.0
+        },
+        "ORIGA-650": {
+          "count": 98,
+          "accuracy": 0.8163,
+          "auc_roc": 0.8521
+        },
+        "REFUGE2": {
+          "count": 60,
+          "accuracy": 0.9667,
+          "auc_roc": 0.966
+        },
+        "RIM-ONE_DL": {
+          "count": 146,
+          "accuracy": 0.9247,
+          "auc_roc": 0.9501
+        }
+      },
+      "segmentation": null,
+      "train": {
+        "loss": 0.2435,
+        "accuracy": 0.9382,
+        "precision": 0.9491,
+        "recall": 0.8763,
+        "f1": 0.9112,
+        "sensitivity": 0.8763,
+        "specificity": 0.9733,
+        "auc_roc": 0.9837,
+        "confusion_matrix": [
+          [
+            985,
+            27
+          ],
+          [
+            71,
+            503
+          ]
+        ]
+      }
+    },
+    "ensemble": {
+      "model": "ensemble",
+      "params": 12114070,
+      "meta_weights": 4,
+      "coef": [
+        2.2668703574367113,
+        2.265995605932614,
+        1.6106948976416433
+      ],
+      "intercept": -2.7903259245973677,
+      "size_mb": 46.59,
+      "latency_ms": 13.18,
+      "loss": 0.217,
+      "accuracy": 0.9155,
+      "precision": 0.9209,
+      "recall": 0.8366,
+      "sensitivity": 0.8366,
+      "specificity": 0.9597,
+      "f1": 0.8767,
+      "auc_roc": 0.9775,
+      "confusion_matrix": [
+        [
+          262,
+          11
+        ],
+        [
+          25,
+          128
+        ]
+      ],
+      "per_dataset": {
+        "ACRIMA": {
+          "count": 106,
+          "accuracy": 1.0,
+          "auc_roc": 1.0
+        },
+        "DRISHTI-GS": {
+          "count": 16,
+          "accuracy": 1.0,
+          "auc_roc": 1.0
+        },
+        "ORIGA-650": {
+          "count": 98,
+          "accuracy": 0.7857,
+          "auc_roc": 0.8701
+        },
+        "REFUGE2": {
+          "count": 60,
+          "accuracy": 1.0,
+          "auc_roc": 1.0
+        },
+        "RIM-ONE_DL": {
+          "count": 146,
+          "accuracy": 0.8973,
+          "auc_roc": 0.9695
+        }
+      },
+      "segmentation": {
+        "count": 174,
+        "disc_dice": 0.9474,
+        "cup_dice": 0.8689,
+        "mean_dice": 0.9081,
+        "disc_iou": 0.901,
+        "cup_iou": 0.7733,
+        "mean_iou": 0.8372,
+        "cdr_mae": 0.0624
+      },
+      "train": {
+        "loss": 0.1541,
+        "accuracy": 0.9515,
+        "precision": 0.9662,
+        "recall": 0.8972,
+        "sensitivity": 0.8972,
+        "specificity": 0.9822,
+        "f1": 0.9304,
+        "auc_roc": 0.9921,
+        "confusion_matrix": [
+          [
+            994,
+            18
+          ],
+          [
+            59,
+            515
+          ]
+        ],
+        "per_dataset": {
+          "ACRIMA": {
+            "count": 493,
+            "accuracy": 1.0,
+            "auc_roc": 1.0
+          },
+          "DRISHTI-GS": {
+            "count": 70,
+            "accuracy": 0.9286,
+            "auc_roc": 0.9903
+          },
+          "ORIGA-650": {
+            "count": 455,
+            "accuracy": 0.8791,
+            "auc_roc": 0.9363
+          },
+          "REFUGE2": {
+            "count": 280,
+            "accuracy": 0.9821,
+            "auc_roc": 0.9984
+          },
+          "RIM-ONE_DL": {
+            "count": 288,
+            "accuracy": 0.9583,
+            "auc_roc": 0.9973
+          }
+        },
+        "segmentation": {
+          "count": 805,
+          "disc_dice": 0.946,
+          "cup_dice": 0.8659,
+          "mean_dice": 0.906,
+          "disc_iou": 0.8987,
+          "cup_iou": 0.77,
+          "mean_iou": 0.8344,
+          "cdr_mae": 0.0634
+        }
+      }
+    }
+  },
+  "dataset_audit": {
+    "total_images": 2341,
+    "total_masks": 1151,
+    "passed": true
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "model": "teacher",
+  "params": 24188806,
+  "size_mb": 92.43,
+  "latency_ms": 8.26,
+  "loss": 0.3702,
+  "accuracy": 0.8991,
+  "precision": 0.8526,
+  "recall": 0.8693,
+  "sensitivity": 0.8693,
+  "specificity": 0.9158,
+  "f1": 0.8608,
+  "auc_roc": 0.964,
+  "confusion_matrix": [
+    [
+      250,
+      23
+    ],
+    [
+      20,
+      133
+    ]
+  ],
+  "per_dataset": {
+    "ACRIMA": {
+      "count": 106,
+      "accuracy": 0.9906,
+      "auc_roc": 0.9996
+    },
+    "DRISHTI-GS": {
+      "count": 16,
+      "accuracy": 1.0,
+      "auc_roc": 1.0
+    },
+    "ORIGA-650": {
+      "count": 98,
+      "accuracy": 0.7959,
+      "auc_roc": 0.8647
+    },
+    "REFUGE2": {
+      "count": 60,
+      "accuracy": 0.95,
+      "auc_roc": 0.9907
+    },
+    "RIM-ONE_DL": {
+      "count": 146,
+      "accuracy": 0.8699,
+      "auc_roc": 0.9529
+    }
+  },
+  "segmentation": {
+    "count": 174,
+    "disc_dice": 0.9487,
+    "cup_dice": 0.8678,
+    "mean_dice": 0.9083,
+    "disc_iou": 0.9032,
+    "cup_iou": 0.7721,
+    "mean_iou": 0.8376,
+    "cdr_mae": 0.0609
+  },
+  "train": {
+    "loss": 0.2765,
+    "accuracy": 0.954,
+    "precision": 0.9596,
+    "recall": 0.9111,
+    "f1": 0.9348,
+    "sensitivity": 0.9111,
+    "specificity": 0.9783,
+    "auc_roc": 0.9897,
+    "confusion_matrix": [
+      [
+        990,
+        22
+      ],
+      [
+        51,
+        523
+      ]
+    ],
+    "segmentation": {
+      "count": 805,
+      "disc_dice": 0.9489,
+      "cup_dice": 0.8699,
+      "mean_dice": 0.9094,
+      "disc_iou": 0.9039,
+      "cup_iou": 0.7761,
+      "mean_iou": 0.84,
+      "cdr_mae": 0.0608
+    }
+  }
+}

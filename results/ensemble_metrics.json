@@ -1,0 +1,125 @@
+{
+  "model": "ensemble",
+  "params": 12114070,
+  "meta_weights": 4,
+  "coef": [
+    2.2668703574367113,
+    2.265995605932614,
+    1.6106948976416433
+  ],
+  "intercept": -2.7903259245973677,
+  "size_mb": 46.59,
+  "latency_ms": 13.18,
+  "loss": 0.217,
+  "accuracy": 0.9155,
+  "precision": 0.9209,
+  "recall": 0.8366,
+  "sensitivity": 0.8366,
+  "specificity": 0.9597,
+  "f1": 0.8767,
+  "auc_roc": 0.9775,
+  "confusion_matrix": [
+    [
+      262,
+      11
+    ],
+    [
+      25,
+      128
+    ]
+  ],
+  "per_dataset": {
+    "ACRIMA": {
+      "count": 106,
+      "accuracy": 1.0,
+      "auc_roc": 1.0
+    },
+    "DRISHTI-GS": {
+      "count": 16,
+      "accuracy": 1.0,
+      "auc_roc": 1.0
+    },
+    "ORIGA-650": {
+      "count": 98,
+      "accuracy": 0.7857,
+      "auc_roc": 0.8701
+    },
+    "REFUGE2": {
+      "count": 60,
+      "accuracy": 1.0,
+      "auc_roc": 1.0
+    },
+    "RIM-ONE_DL": {
+      "count": 146,
+      "accuracy": 0.8973,
+      "auc_roc": 0.9695
+    }
+  },
+  "segmentation": {
+    "count": 174,
+    "disc_dice": 0.9474,
+    "cup_dice": 0.8689,
+    "mean_dice": 0.9081,
+    "disc_iou": 0.901,
+    "cup_iou": 0.7733,
+    "mean_iou": 0.8372,
+    "cdr_mae": 0.0624
+  },
+  "train": {
+    "loss": 0.1541,
+    "accuracy": 0.9515,
+    "precision": 0.9662,
+    "recall": 0.8972,
+    "sensitivity": 0.8972,
+    "specificity": 0.9822,
+    "f1": 0.9304,
+    "auc_roc": 0.9921,
+    "confusion_matrix": [
+      [
+        994,
+        18
+      ],
+      [
+        59,
+        515
+      ]
+    ],
+    "per_dataset": {
+      "ACRIMA": {
+        "count": 493,
+        "accuracy": 1.0,
+        "auc_roc": 1.0
+      },
+      "DRISHTI-GS": {
+        "count": 70,
+        "accuracy": 0.9286,
+        "auc_roc": 0.9903
+      },
+      "ORIGA-650": {
+        "count": 455,
+        "accuracy": 0.8791,
+        "auc_roc": 0.9363
+      },
+      "REFUGE2": {
+        "count": 280,
+        "accuracy": 0.9821,
+        "auc_roc": 0.9984
+      },
+      "RIM-ONE_DL": {
+        "count": 288,
+        "accuracy": 0.9583,
+        "auc_roc": 0.9973
+      }
+    },
+    "segmentation": {
+      "count": 805,
+      "disc_dice": 0.946,
+      "cup_dice": 0.8659,
+      "mean_dice": 0.906,
+      "disc_iou": 0.8987,
+      "cup_iou": 0.77,
+      "mean_iou": 0.8344,
+      "cdr_mae": 0.0634
+    }
+  }
+}

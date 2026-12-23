@@ -86,6 +86,22 @@ def build_dataloaders(cfg, batch_size, device, smoke_test=False):
     return train_loader, val_loader, test_loader
 
 
+def build_train_eval_loader(cfg, batch_size, device, smoke_test=False):
+    combined_dir = BASE_DIR / cfg["paths"]["combined_dir"]
+    image_size = int(cfg["image_size"])
+    num_workers = 0 if (smoke_test or device.type != "cuda") else int(cfg["hardware"]["num_workers"])
+    pin_memory = device.type == "cuda" and bool(cfg["hardware"]["pin_memory"])
+
+    train_eval_ds = GlaucomaMultiDataset(
+        combined_dir / "train", combined_dir / "masks" / "train", image_size=image_size, train=False
+    )
+    if smoke_test:
+        train_eval_ds = Subset(train_eval_ds, select_smoke_indices(train_eval_ds, 2, 2))
+        batch_size = min(batch_size, 4)
+
+    return DataLoader(train_eval_ds, batch_size=batch_size, shuffle=False, num_workers=num_workers, pin_memory=pin_memory)
+
+
 def make_differential_optimizer(backbone_params, head_params, lr_backbone, lr_head, weight_decay):
     groups = []
     b_list = [p for p in backbone_params if p.requires_grad]
@@ -150,16 +166,87 @@ def save_json(path, payload):
         json.dump(payload, f, indent=2)
 
 
-def evaluate_multitask(model, loader, device, model_name, weight_path, results_dir, save_plots=True):
+def format_confusion_matrix_block(title: str, cm) -> str:
+    arr = np.asarray(cm, dtype=np.int64)
+    tn, fp, fn, tp = int(arr[0, 0]), int(arr[0, 1]), int(arr[1, 0]), int(arr[1, 1])
+    lines = [
+        f"  {title}:",
+        f"                      Pred Normal   Pred Glaucoma",
+        f"    True Normal     | {tn:>11d} | {fp:>13d}",
+        f"    True Glaucoma   | {fn:>11d} | {tp:>13d}",
+        f"    (TN={tn}, FP={fp}, FN={fn}, TP={tp})",
+    ]
+    return "\n".join(lines)
+
+
+def _fmt_metric(val, pct=False):
+    if val is None:
+        return "N/A"
+    if pct:
+        return f"{val:.4f} ({val * 100:.2f}%)"
+    return f"{val:.4f}"
+
+
+def print_model_final_report(model_label: str, train_metrics: dict, test_metrics: dict):
+    print("\n" + "=" * 78, flush=True)
+    print(f"FINAL TRAINING & TESTING REPORT - {model_label.upper()}", flush=True)
+    print("-" * 78, flush=True)
+    print(f"{'Metric':<18} {'Training':>26} {'Testing':>26}", flush=True)
+    print("-" * 78, flush=True)
+    rows = [
+        ("Loss", "loss", False),
+        ("Accuracy", "accuracy", True),
+        ("Precision", "precision", True),
+        ("Recall", "recall", True),
+        ("F1-Score", "f1", True),
+        ("Specificity", "specificity", True),
+        ("AUC-ROC", "auc_roc", False),
+    ]
+    for label, key, is_pct in rows:
+        tr_val = _fmt_metric(train_metrics.get(key) if train_metrics else None, pct=is_pct)
+        te_val = _fmt_metric(test_metrics.get(key) if test_metrics else None, pct=is_pct)
+        print(f"{label:<18} {tr_val:>26} {te_val:>26}", flush=True)
+    print("-" * 78, flush=True)
+    if train_metrics and train_metrics.get("confusion_matrix") is not None:
+        print(format_confusion_matrix_block(f"{model_label} - Training Confusion Matrix", train_metrics["confusion_matrix"]), flush=True)
+    if test_metrics and test_metrics.get("confusion_matrix") is not None:
+        print(format_confusion_matrix_block(f"{model_label} - Testing Confusion Matrix", test_metrics["confusion_matrix"]), flush=True)
+    print("=" * 78 + "\n", flush=True)
+
+
+def evaluate_multitask(
+    model,
+    loader,
+    device,
+    model_name,
+    weight_path,
+    results_dir,
+    save_plots=True,
+    loss_fn=None,
+    measure_latency=True,
+):
     model = model.to(device)
     model.eval()
     labels_all, probs_all, fnames_all = [], [], []
     seg_preds, seg_targets, vis_rgbs = [], [], []
+    running_loss = 0.0
+    total_samples = 0
 
     with torch.no_grad():
         for images, labels, masks, has_mask, fnames in loader:
             images = images.to(device)
             cls_out, seg_out = model(images)
+            if loss_fn is not None:
+                batch_loss = loss_fn(
+                    images,
+                    cls_out,
+                    seg_out,
+                    labels.to(device),
+                    masks.to(device),
+                    has_mask.to(device),
+                )
+                running_loss += float(batch_loss.item()) * images.size(0)
+                total_samples += images.size(0)
             p = F.softmax(cls_out, dim=1)[:, 1].detach().cpu().numpy()
             sp = torch.sigmoid(seg_out).detach().cpu().numpy()
             m_np = masks.numpy()
@@ -182,7 +269,7 @@ def evaluate_multitask(model, loader, device, model_name, weight_path, results_d
     wp = Path(weight_path)
     size_mb = round(wp.stat().st_size / (1024 * 1024), 2) if wp.is_file() else 0.0
     sample_x = torch.randn(1, 3, 224, 224)
-    latency_ms = measure_latency_ms(model, sample_x, device)
+    latency_ms = measure_latency_ms(model, sample_x, device) if measure_latency else 0.0
 
     if save_plots:
         plots_dir = Path(results_dir) / "plots"
@@ -195,16 +282,30 @@ def evaluate_multitask(model, loader, device, model_name, weight_path, results_d
         "params": int(total_params),
         "size_mb": size_mb,
         "latency_ms": latency_ms,
+        "loss": round(running_loss / max(total_samples, 1), 4) if loss_fn is not None else None,
         **cls_metrics,
         "segmentation": seg_metrics,
     }
     return metrics, np.asarray(probs_all), np.asarray(labels_all), fnames_all
 
 
-def evaluate_classifier(model, loader, device, model_name, weight_path, results_dir, save_plots=True, sample_input_shape=(1, 3, 224, 224)):
+def evaluate_classifier(
+    model,
+    loader,
+    device,
+    model_name,
+    weight_path,
+    results_dir,
+    save_plots=True,
+    sample_input_shape=(1, 3, 224, 224),
+    loss_fn=None,
+    measure_latency=True,
+):
     model = model.to(device)
     model.eval()
     labels_all, probs_all, fnames_all = [], [], []
+    running_loss = 0.0
+    total_samples = 0
 
     with torch.no_grad():
         for batch in loader:
@@ -214,6 +315,10 @@ def evaluate_classifier(model, loader, device, model_name, weight_path, results_
                 x, labels, fnames = batch
             x = x.to(device)
             cls_out = model(x)
+            if loss_fn is not None:
+                batch_loss = loss_fn(cls_out, labels.to(device))
+                running_loss += float(batch_loss.item()) * x.size(0)
+                total_samples += x.size(0)
             p = F.softmax(cls_out, dim=1)[:, 1].detach().cpu().numpy()
             labels_all.extend(labels.numpy().tolist())
             probs_all.extend(p.tolist())
@@ -224,7 +329,7 @@ def evaluate_classifier(model, loader, device, model_name, weight_path, results_
     wp = Path(weight_path)
     size_mb = round(wp.stat().st_size / (1024 * 1024), 2) if wp.is_file() else 0.0
     sample_x = torch.randn(*sample_input_shape)
-    latency_ms = measure_latency_ms(model, sample_x, device)
+    latency_ms = measure_latency_ms(model, sample_x, device) if measure_latency else 0.0
 
     if save_plots:
         plots_dir = Path(results_dir) / "plots"
@@ -236,6 +341,7 @@ def evaluate_classifier(model, loader, device, model_name, weight_path, results_
         "params": int(total_params),
         "size_mb": size_mb,
         "latency_ms": latency_ms,
+        "loss": round(running_loss / max(total_samples, 1), 4) if loss_fn is not None else None,
         **cls_metrics,
         "segmentation": None,
     }

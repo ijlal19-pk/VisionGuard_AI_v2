@@ -8,10 +8,11 @@ if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
 import numpy as np
+from sklearn.metrics import log_loss
 
 from src.metrics import compute_classification_metrics, save_confusion_matrix, save_roc_curve
 from src.models import StackingEnsemble
-from training.common import load_config, load_probs_npz, save_json
+from training.common import load_config, load_probs_npz, print_model_final_report, save_json
 
 
 def _load_aligned(probs_dir: Path, split: str, keys):
@@ -56,6 +57,7 @@ def run(cfg, model_dir, results_dir):
     ensemble.save(ens_path)
 
     test_probs = ensemble.predict_proba(x_test)
+    test_loss = round(float(log_loss(y_test, np.clip(test_probs, 1e-7, 1.0 - 1e-7), labels=[0, 1])), 4)
     cls_metrics, fpr, tpr, cm = compute_classification_metrics(y_test, test_probs, fn_test)
 
     save_confusion_matrix(cm, "Confusion Matrix - ensemble", plots_dir / "ensemble_cm.png")
@@ -76,6 +78,19 @@ def run(cfg, model_dir, results_dir):
             deployed_size += float(models_data[key]["size_mb"])
             deployed_latency += float(models_data[key]["latency_ms"])
 
+    train_block = None
+    if all((probs_dir / f"{k}_train.npz").is_file() for k in keys):
+        x_train, y_train, fn_train = _load_aligned(probs_dir, "train", keys)
+        train_probs = ensemble.predict_proba(x_train)
+        train_loss = round(float(log_loss(y_train, np.clip(train_probs, 1e-7, 1.0 - 1e-7), labels=[0, 1])), 4)
+        train_cls_metrics, _, _, train_cm = compute_classification_metrics(y_train, train_probs, fn_train)
+        save_confusion_matrix(train_cm, "Train Confusion Matrix - ensemble", plots_dir / "ensemble_train_cm.png")
+        train_block = {
+            "loss": train_loss,
+            **train_cls_metrics,
+            "segmentation": models_data.get("student", {}).get("train", {}).get("segmentation"),
+        }
+
     ens_metrics = {
         "model": "ensemble",
         "params": deployed_params,
@@ -84,11 +99,14 @@ def run(cfg, model_dir, results_dir):
         "intercept": ensemble.intercept,
         "size_mb": round(deployed_size, 2),
         "latency_ms": round(deployed_latency, 2),
+        "loss": test_loss,
         **cls_metrics,
         "segmentation": models_data.get("student", {}).get("segmentation"),
+        "train": train_block,
     }
     models_data["ensemble"] = ens_metrics
     save_json(results_dir / "ensemble_metrics.json", ens_metrics)
+    print_model_final_report("ensemble", train_block, ens_metrics)
 
     audit_path = BASE_DIR / cfg["paths"]["results_dir"] / "dataset_audit.json"
     audit_data = _read_json(audit_path)

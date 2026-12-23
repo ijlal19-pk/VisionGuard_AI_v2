@@ -9,14 +9,47 @@ if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
 from training import train_deit, train_ensemble, train_mlp, train_student_kd, train_teacher
-from training.common import clear_cuda, load_config
+from training.common import clear_cuda, format_confusion_matrix_block, load_config
+
+
+def _fmt_num(val, pct=False):
+    if val is None:
+        return "N/A"
+    if pct:
+        return f"{val * 100:.2f}%"
+    return f"{val:.4f}"
 
 
 def _print_summary(summary: dict):
-    print("\n" + "=" * 96)
-    print(f"{'Model':<14} {'Acc':>7} {'Sens':>7} {'Spec':>7} {'AUC':>7} {'OD Dice':>8} {'OC Dice':>8} {'CDR MAE':>8} {'Params':>11} {'MB':>7}")
-    print("-" * 96)
-    for key in ("mlp", "teacher", "student", "deit", "ensemble"):
+    model_order = ("mlp", "teacher", "student", "deit", "ensemble")
+
+    print("\n" + "=" * 92)
+    print("FINAL TRAINING METRICS SUMMARY (ALL MODELS)")
+    print("-" * 92)
+    print(f"{'Model':<12} {'Loss':>8} {'Acc':>8} {'Prec':>8} {'Recall':>8} {'F1':>8} {'Spec':>8} {'AUC':>8}")
+    print("-" * 92)
+    for key in model_order:
+        m = summary["models"].get(key)
+        if not m:
+            continue
+        tr = m.get("train") or {}
+        print(
+            f"{key:<12} {_fmt_num(tr.get('loss')):>8} {_fmt_num(tr.get('accuracy'), True):>8} "
+            f"{_fmt_num(tr.get('precision'), True):>8} {_fmt_num(tr.get('recall'), True):>8} "
+            f"{_fmt_num(tr.get('f1'), True):>8} {_fmt_num(tr.get('specificity'), True):>8} "
+            f"{_fmt_num(tr.get('auc_roc')):>8}"
+        )
+    print("=" * 92)
+
+    print("\n" + "=" * 126)
+    print("FINAL TESTING METRICS SUMMARY (ALL MODELS)")
+    print("-" * 126)
+    print(
+        f"{'Model':<12} {'Loss':>7} {'Acc':>7} {'Prec':>7} {'Rec':>7} {'F1':>7} "
+        f"{'Spec':>7} {'AUC':>7} {'OD Dice':>8} {'OC Dice':>8} {'CDR MAE':>8} {'Params':>11} {'MB':>7}"
+    )
+    print("-" * 126)
+    for key in model_order:
         m = summary["models"].get(key)
         if not m:
             continue
@@ -25,11 +58,28 @@ def _print_summary(summary: dict):
         oc = f"{seg['cup_dice']:.4f}" if seg.get("cup_dice") is not None else "N/A"
         mae = f"{seg['cdr_mae']:.4f}" if seg.get("cdr_mae") is not None else "N/A"
         print(
-            f"{key:<14} {m['accuracy']*100:>6.2f}% {m['sensitivity']*100:>6.2f}% "
-            f"{m['specificity']*100:>6.2f}% {m['auc_roc']:>7.4f} {od:>8} {oc:>8} {mae:>8} "
+            f"{key:<12} {_fmt_num(m.get('loss')):>7} {_fmt_num(m.get('accuracy'), True):>7} "
+            f"{_fmt_num(m.get('precision'), True):>7} {_fmt_num(m.get('recall'), True):>7} "
+            f"{_fmt_num(m.get('f1'), True):>7} {_fmt_num(m.get('specificity'), True):>7} "
+            f"{_fmt_num(m.get('auc_roc')):>7} {od:>8} {oc:>8} {mae:>8} "
             f"{m['params']:>11,} {m['size_mb']:>7.2f}"
         )
-    print("=" * 96)
+    print("=" * 126)
+
+    print("\n" + "=" * 78)
+    print("ALL CONFUSION MATRICES (TRAINING & TESTING)")
+    print("=" * 78)
+    for key in model_order:
+        m = summary["models"].get(key)
+        if not m:
+            continue
+        tr = m.get("train") or {}
+        if tr.get("confusion_matrix") is not None:
+            print(format_confusion_matrix_block(f"{key.upper()} - Training Confusion Matrix", tr["confusion_matrix"]))
+        if m.get("confusion_matrix") is not None:
+            print(format_confusion_matrix_block(f"{key.upper()} - Testing Confusion Matrix", m["confusion_matrix"]))
+        print("-" * 78)
+    print("=" * 78)
 
 
 def _stage_done(model_dir: Path, results_dir: Path, weight_name: str, metrics_name: str) -> bool:

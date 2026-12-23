@@ -1,0 +1,72 @@
+{
+  "model": "deit_tiny",
+  "params": 5524802,
+  "size_mb": 21.13,
+  "latency_ms": 4.34,
+  "loss": 0.3057,
+  "accuracy": 0.9178,
+  "precision": 0.9214,
+  "recall": 0.8431,
+  "sensitivity": 0.8431,
+  "specificity": 0.9597,
+  "f1": 0.8805,
+  "auc_roc": 0.9637,
+  "confusion_matrix": [
+    [
+      262,
+      11
+    ],
+    [
+      24,
+      129
+    ]
+  ],
+  "per_dataset": {
+    "ACRIMA": {
+      "count": 106,
+      "accuracy": 0.9811,
+      "auc_roc": 0.9989
+    },
+    "DRISHTI-GS": {
+      "count": 16,
+      "accuracy": 0.875,
+      "auc_roc": 1.0
+    },
+    "ORIGA-650": {
+      "count": 98,
+      "accuracy": 0.8163,
+      "auc_roc": 0.8521
+    },
+    "REFUGE2": {
+      "count": 60,
+      "accuracy": 0.9667,
+      "auc_roc": 0.966
+    },
+    "RIM-ONE_DL": {
+      "count": 146,
+      "accuracy": 0.9247,
+      "auc_roc": 0.9501
+    }
+  },
+  "segmentation": null,
+  "train": {
+    "loss": 0.2435,
+    "accuracy": 0.9382,
+    "precision": 0.9491,
+    "recall": 0.8763,
+    "f1": 0.9112,
+    "sensitivity": 0.8763,
+    "specificity": 0.9733,
+    "auc_roc": 0.9837,
+    "confusion_matrix": [
+      [
+        985,
+        27
+      ],
+      [
+        71,
+        503
+      ]
+    ]
+  }
+}

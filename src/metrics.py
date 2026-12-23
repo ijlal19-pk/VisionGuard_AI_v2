@@ -6,7 +6,7 @@ import numpy as np
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from sklearn.metrics import accuracy_score, auc, confusion_matrix, f1_score, roc_curve
+from sklearn.metrics import accuracy_score, auc, confusion_matrix, f1_score, precision_score, recall_score, roc_curve
 
 
 def compute_vertical_cdr(disc_mask: np.ndarray, cup_mask: np.ndarray) -> float:
@@ -51,6 +51,8 @@ def compute_classification_metrics(labels, probs, filenames=None, threshold=0.5)
     acc = float(accuracy_score(y_true, y_pred))
     cm = confusion_matrix(y_true, y_pred, labels=[0, 1])
     tn, fp, fn, tp = cm.ravel()
+    precision = float(precision_score(y_true, y_pred, pos_label=1, zero_division=0))
+    recall = float(recall_score(y_true, y_pred, pos_label=1, zero_division=0))
     sensitivity = float(tp / (tp + fn)) if (tp + fn) > 0 else 0.0
     specificity = float(tn / (tn + fp)) if (tn + fp) > 0 else 0.0
     f1 = float(f1_score(y_true, y_pred, zero_division=0))
@@ -82,6 +84,8 @@ def compute_classification_metrics(labels, probs, filenames=None, threshold=0.5)
 
     metrics = {
         "accuracy": round(acc, 4),
+        "precision": round(precision, 4),
+        "recall": round(recall, 4),
         "sensitivity": round(sensitivity, 4),
         "specificity": round(specificity, 4),
         "f1": round(f1, 4),
