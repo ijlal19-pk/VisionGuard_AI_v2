@@ -63,7 +63,47 @@ Pre-flight status: **`PASS`** (`0` corrupt images, `0` invalid masks, `0` empty 
 | `DeiTTinyClassifier` | Data-Efficient ViT | **5,524,802** (5.52M) | ~21.13 MB | Global self-attention benchmark (`deit_tiny_patch16_224`) |
 | `StackingEnsemble` | Meta-Classifier | **12,114,070** deployed | 4 meta-weights | Calibrated Logistic Regression over Student + DeiT-Tiny + MLP |
 
-**Total Suite:** `36,302,876` parameters (`~36.30M`) — **Deployed Ensemble Trio:** `12,114,070` parameters (`~46.58 MB`).
+**Total Suite:** `36,302,876` parameters (`~36.30M`) — **Deployed Ensemble Trio:** `12,114,070` parameters (`~46.59 MB`).
+
+---
+
+## Verified RTX 4060 Results (`results/benchmark_summary.json`)
+
+Trained and evaluated on an **NVIDIA RTX 4060 (8 GB VRAM)** across **`1,586` training**, **`329` validation**, and **`426` unseen test images** (`174` unseen Optic Disc/Cup test masks).
+
+### Overall Unseen Testing Performance (`n = 426`)
+
+| Model | Loss | Accuracy | Precision | Recall | F1 | Specificity | AUC-ROC | OD Dice | OC Dice | CDR MAE | Params | Size |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **4-Layer MLP** (ANN) | 0.2810 | 90.61% | 91.24% | 81.70% | 86.21% | 95.60% | 0.9626 | — | — | — | 511,234 | 1.97 MB |
+| **Teacher ResNet-34** + CBAM | 0.3702 | 89.91% | 85.26% | **86.93%** | 86.08% | 91.58% | 0.9640 | **0.9487** | 0.8678 | **0.0609** | 24,188,806 | 92.43 MB |
+| **Student EffNet-B0** + CBAM | 0.4874 | 89.91% | **94.35%** | 76.47% | 84.48% | **97.44%** | 0.9660 | 0.9474 | **0.8689** | 0.0624 | 6,078,034 | 23.49 MB |
+| **DeiT-Tiny** (Transformer) | 0.3057 | **91.78%** | 92.14% | 84.31% | **88.05%** | 95.97% | 0.9637 | — | — | — | 5,524,802 | 21.13 MB |
+| **Stacking Ensemble** (Deployed) | **0.2170** | 91.55% | 92.09% | 83.66% | 87.67% | 95.97% | **0.9775** | 0.9474 | **0.8689** | 0.0624 | 12,114,070 | 46.59 MB |
+
+### Per-Dataset Unseen Test Accuracy (AUC-ROC)
+
+| Dataset | Test Count | MLP | Teacher | Student | DeiT-Tiny | Stacking Ensemble |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **ACRIMA** (Spain) | 106 | 99.06% (0.9996) | 99.06% (0.9996) | 98.11% (1.0000) | 98.11% (0.9989) | **100.00% (1.0000)** |
+| **DRISHTI-GS** (India) | 16 | 100.00% (1.0000) | 100.00% (1.0000) | 100.00% (1.0000) | 87.50% (1.0000) | **100.00% (1.0000)** |
+| **REFUGE2** (China) | 60 | 96.67% (0.9969) | 95.00% (0.9907) | 98.33% (1.0000) | 96.67% (0.9660) | **100.00% (1.0000)** |
+| **RIM-ONE DL** (Spain) | 146 | 89.04% (0.9513) | 86.99% (0.9529) | 87.67% (0.9480) | **92.47%** (0.9501) | 89.73% (**0.9695**) |
+| **ORIGA-650** (Singapore) | 98 | 78.57% (0.8608) | 79.59% (0.8647) | 77.55% (0.8559) | **81.63%** (0.8521) | 78.57% (**0.8701**) |
+
+### Evaluation Plots
+
+| Ensemble ROC Curve | Ensemble Confusion Matrix |
+| :---: | :---: |
+| ![Ensemble ROC](results/plots/ensemble_roc.png) | ![Ensemble Confusion Matrix](results/plots/ensemble_cm.png) |
+
+**Distilled Student Optic Disc & Cup Segmentation (`OD Dice: 0.9474`, `OC Dice: 0.8689`, `CDR MAE: 0.0624`):**
+
+![Student Segmentation Grid](results/plots/student_seg.png)
+
+**Teacher Optic Disc & Cup Segmentation (`OD Dice: 0.9487`, `OC Dice: 0.8678`, `CDR MAE: 0.0609`):**
+
+![Teacher Segmentation Grid](results/plots/teacher_seg.png)
 
 ---
 
@@ -107,7 +147,12 @@ VisionGuard_AI_v2/
 │       ├── api.js
 │       ├── index.css
 │       └── components/
-├── results/dataset_audit.json
+├── results/
+│   ├── dataset_audit.json
+│   ├── benchmark_summary.json
+│   ├── *_metrics.json / *_history.json
+│   ├── plots/*.png
+│   └── probs/*.npz
 ├── scripts/setup_rtx4060.ps1
 └── requirements.txt
 ```
