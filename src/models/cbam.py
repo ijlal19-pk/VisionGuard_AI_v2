@@ -34,6 +34,7 @@ class SpatialAttention(nn.Module):
         return self.sigmoid(self.conv(torch.cat([avg_out, max_out], dim=1)))
 
 
+# Sequential channel and spatial attention refinement applied to bottleneck feature maps.
 class CBAM(nn.Module):
     def __init__(self, in_planes, ratio=16, kernel_size=7):
         super().__init__()

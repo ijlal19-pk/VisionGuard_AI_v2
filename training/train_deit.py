@@ -82,6 +82,7 @@ def run(cfg, model_dir, results_dir, smoke_test=False):
     }
 
     for epoch in range(1, epochs + 1):
+        # Switch from head-only warm-up to full fine-tuning with differential learning rates.
         if freeze_epochs > 0 and epoch == freeze_epochs + 1:
             model.unfreeze_backbone()
             b_params, h_params = _param_groups(model)

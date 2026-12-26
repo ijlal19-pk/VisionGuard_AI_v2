@@ -21,6 +21,7 @@ class PairedTransform:
         self.jitter = transforms.ColorJitter(brightness=0.2, contrast=0.2, saturation=0.1, hue=0.02)
 
     def __call__(self, image: Image.Image, mask: Image.Image = None):
+        # Apply identical geometric transforms to fundus image and mask to preserve pixel alignment.
         if self.train:
             i, j, h, w = transforms.RandomResizedCrop.get_params(
                 image, scale=(0.85, 1.0), ratio=(0.95, 1.05)
@@ -53,6 +54,7 @@ class PairedTransform:
         img_tensor = TF.to_tensor(image)
         img_tensor = TF.normalize(img_tensor, IMAGENET_MEAN, IMAGENET_STD)
 
+        # Decode standardized mask PNG into two binary channels: [0] = optic disc, [1] = optic cup.
         if mask is not None:
             mask_arr = np.array(mask, dtype=np.uint8)
             disc = (mask_arr < 255).astype(np.float32)

@@ -98,6 +98,7 @@ def _execute_pipeline(cfg, model_dir: Path, results_dir: Path, smoke_test=False,
             print(f"[{name}] skipped (existing artifacts found)", flush=True)
             continue
         fn(cfg, model_dir, results_dir, smoke_test=smoke_test)
+        # Release GPU memory between stages so peak VRAM stays well within 8 GB.
         clear_cuda()
 
     summary = train_ensemble.run(cfg, model_dir, results_dir)

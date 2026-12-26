@@ -36,6 +36,7 @@ def reset_output_dirs(out_dir: Path):
         (out_dir / "masks" / split).mkdir(parents=True, exist_ok=True)
 
 
+# Standardize masks to 8-bit grayscale: 0 = cup, 128 = disc ring, 255 = background.
 def normalize_mask_array(arr: np.ndarray) -> np.ndarray:
     max_val = int(arr.max())
     out = np.full(arr.shape[:2], 255, dtype=np.uint8)
@@ -258,6 +259,7 @@ def process_refuge2(raw_dir: Path, out_dir: Path, splits, seed, counts):
         if matched:
             external_splits[split] = matched
 
+# Split labeled REFUGE2 train pairs 70/15/15 when val/test ground-truth CSVs are absent so all splits have masks.
     if "val" in external_splits and "test" in external_splits:
         split_groups = {
             "train": labeled_train,
@@ -343,6 +345,7 @@ def process_drishti(raw_dir: Path, out_dir: Path, splits, seed, counts):
     records = []
     for img_p in all_images:
         key = img_p.stem.lower()
+# Prefer directory labels (glaucoma/normal) and threshold soft probability maps at 128.
         parent_name = img_p.parent.name.lower()
         if parent_name == "glaucoma":
             lbl = 1
@@ -409,6 +412,7 @@ def process_origa(raw_dir: Path, out_dir: Path, splits, seed, counts):
     ds_dir = raw_dir / "ORIGA-650"
     if not ds_dir.is_dir():
         return
+# Scope inside the nested ORIGA folder to avoid scanning sibling bundle datasets.
     if (ds_dir / "ORIGA").is_dir():
         ds_dir = ds_dir / "ORIGA"
     csv_candidates = sorted(
@@ -506,6 +510,7 @@ def process_origa(raw_dir: Path, out_dir: Path, splits, seed, counts):
             if arr is not None:
                 cv2.imwrite(str(dst_mask), arr, [cv2.IMWRITE_PNG_COMPRESSION, 1])
 
+# Write images and normalized PNG masks concurrently to speed up large ORIGA files.
     with ThreadPoolExecutor(max_workers=6) as ex:
         list(ex.map(_write_origa, tasks))
 

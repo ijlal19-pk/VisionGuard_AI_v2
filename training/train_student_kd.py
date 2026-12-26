@@ -48,6 +48,7 @@ def run(cfg, model_dir, results_dir, smoke_test=False):
     teacher = ResNet34CBAMMultiTask(pretrained=False, dropout=0.3).to(device)
     teacher.load_state_dict(torch.load(teacher_path, map_location=device, weights_only=True))
     teacher.eval()
+    # Keep the trained teacher frozen to supply soft logits and mask targets.
     for p in teacher.parameters():
         p.requires_grad = False
 
@@ -143,6 +144,7 @@ def run(cfg, model_dir, results_dir, smoke_test=False):
             model, test_loader, device, "student", weight_path, results_dir, save_plots=False, loss_fn=loss_fn, measure_latency=False
         )
         mean_dice = val_metrics["segmentation"]["mean_dice"] or 0.0
+        # Balance ground-truth supervision with soft-logit KL and soft-mask Dice distillation.
         score = float(val_metrics["auc_roc"]) + 0.5 * float(mean_dice)
         train_loss = running_loss / max(total, 1)
         train_acc = train_correct / max(total, 1)

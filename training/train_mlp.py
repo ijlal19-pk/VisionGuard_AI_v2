@@ -72,6 +72,7 @@ def run(cfg, model_dir, results_dir, smoke_test=False):
 
     train_loader, val_loader, test_loader = build_dataloaders(cfg, 32, device, smoke_test=smoke_test)
     train_eval_loader = build_train_eval_loader(cfg, 32, device, smoke_test=smoke_test)
+    # Extract 512-dim embeddings once so MLP training runs in seconds without re-running CNN passes.
     tr_x, tr_y, _ = _extract_embeddings(extractor, train_loader, device)
     tr_eval_x, tr_eval_y, tr_eval_fn = _extract_embeddings(extractor, train_eval_loader, device)
     va_x, va_y, va_fn = _extract_embeddings(extractor, val_loader, device)

@@ -52,6 +52,7 @@ def run(cfg, model_dir, results_dir):
     x_val, y_val, _ = _load_aligned(probs_dir, "val", keys)
     x_test, y_test, fn_test = _load_aligned(probs_dir, "test", keys)
 
+    # Fit logistic meta-learner strictly on validation probabilities to avoid test leakage.
     ensemble = StackingEnsemble(feature_names=feature_names, c=1.0).fit(x_val, y_val)
     ens_path = model_dir / "ensemble_meta.json"
     ensemble.save(ens_path)

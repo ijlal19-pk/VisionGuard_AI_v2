@@ -42,6 +42,7 @@ export default function App() {
     document.documentElement.setAttribute("data-theme", theme);
   }, [theme]);
 
+  // Bootstrap backend telemetry, real dataset audit metrics, and demo test scans in parallel.
   useEffect(() => {
     let alive = true;
     Promise.allSettled([fetchHealth(), fetchMetrics(), fetchSamples()]).then(([h, m, s]) => {

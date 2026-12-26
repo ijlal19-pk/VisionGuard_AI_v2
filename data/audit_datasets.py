@@ -22,6 +22,7 @@ def load_config():
         return yaml.safe_load(f)
 
 
+# Compute vertical Cup-to-Disc Ratio from pixel row extents of disc (<255) and cup (0).
 def compute_cdr(mask_arr: np.ndarray):
     disc_y = np.where(mask_arr < 255)[0]
     cup_y = np.where(mask_arr == 0)[0]
@@ -45,6 +46,7 @@ def detect_dataset_name(fname: str):
     return mapping.get(prefix, "UNKNOWN")
 
 
+# Validate image headers, mask value encodings, and non-empty disc/cup regions per file.
 def _inspect_sample(args):
     p_str, label_name, split, mask_p_str = args
     p = Path(p_str)
@@ -149,6 +151,7 @@ def run_audit():
         else:
             cdr_summary[lbl] = {"count": 0, "mean": None, "std": None, "min": None, "max": None}
 
+# Gate pipeline readiness on integrity checks and presence of validation/test masks.
     checks = {
         "no_corrupt_images": len(corrupt_images) == 0,
         "no_invalid_masks": len(invalid_masks) == 0,

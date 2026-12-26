@@ -80,6 +80,7 @@ def run(cfg, model_dir, results_dir, smoke_test=False):
     }
 
     for epoch in range(1, epochs + 1):
+        # Unfreeze backbone after warm-up epochs with differential learning rates.
         if freeze_epochs > 0 and epoch == freeze_epochs + 1:
             model.unfreeze_backbone()
             b_params, h_params = _param_groups(model)
@@ -125,6 +126,7 @@ def run(cfg, model_dir, results_dir, smoke_test=False):
             model, test_loader, device, "teacher", weight_path, results_dir, save_plots=False, loss_fn=loss_fn, measure_latency=False
         )
         mean_dice = val_metrics["segmentation"]["mean_dice"] or 0.0
+        # Jointly select the best checkpoint by validation AUC and optic disc/cup Dice.
         score = float(val_metrics["auc_roc"]) + 0.5 * float(mean_dice)
         train_loss = running_loss / max(total, 1)
         train_acc = train_correct / max(total, 1)

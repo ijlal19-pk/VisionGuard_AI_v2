@@ -9,6 +9,7 @@ import {
   ZoomIcon
 } from "./Icons.jsx";
 
+// Render animated SVG progress ring mapped to glaucoma probability (0-100%).
 function RadialGauge({ probability, isGlaucoma }) {
   const pct = Math.max(0, Math.min(100, probability * 100));
   const r = 74;

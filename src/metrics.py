@@ -9,6 +9,7 @@ import matplotlib.pyplot as plt
 from sklearn.metrics import accuracy_score, auc, confusion_matrix, f1_score, precision_score, recall_score, roc_curve
 
 
+# Vertical Cup-to-Disc Ratio is the ratio of cup height to disc height in pixels.
 def compute_vertical_cdr(disc_mask: np.ndarray, cup_mask: np.ndarray) -> float:
     disc_y = np.where(disc_mask > 0.5)[0]
     cup_y = np.where(cup_mask > 0.5)[0]
@@ -64,6 +65,7 @@ def compute_classification_metrics(labels, probs, filenames=None, threshold=0.5)
         fpr, tpr = np.array([0.0, 1.0]), np.array([0.0, 1.0])
         roc_auc = 0.0
 
+# Aggregate per-cohort accuracy and AUC using filename source prefixes.
     per_dataset = {}
     if filenames is not None:
         ds_indices = {}
@@ -96,6 +98,7 @@ def compute_classification_metrics(labels, probs, filenames=None, threshold=0.5)
     return metrics, fpr, tpr, cm
 
 
+# Score optic disc/cup Dice, IoU, and vertical CDR MAE across masked evaluation samples.
 def compute_segmentation_metrics(pred_probs_list, target_masks_list):
     if not pred_probs_list:
         return {

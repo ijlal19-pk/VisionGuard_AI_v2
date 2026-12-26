@@ -76,6 +76,7 @@ def cdr_risk_level(cdr: float, disc_detected: bool) -> str:
     return "Normal"
 
 
+# Reject high-entropy inputs as likely non-fundus or corrupted uploads.
 def entropy_ood_check(glaucoma_prob: float, threshold=0.90):
     p = float(np.clip(glaucoma_prob, 1e-7, 1.0 - 1e-7))
     entropy = -(p * np.log(p) + (1.0 - p) * np.log(1.0 - p))
@@ -250,6 +251,7 @@ class VisionGuardService:
             t_in = tensor.clone().detach().requires_grad_(True)
             heatmap = cam(input_tensor=t_in)[0, :]
         overlay = show_cam_on_image(rgb_norm, heatmap, use_rgb=True)
+        # Guard against double-scaling when show_cam_on_image already returns uint8.
         if overlay.dtype != np.uint8:
             overlay = (np.clip(overlay, 0.0, 1.0) * 255.0).astype(np.uint8)
         return encode_rgb_b64(overlay)
@@ -330,6 +332,7 @@ class VisionGuardService:
 
         is_ood, entropy_score = entropy_ood_check(g_prob)
         weights_loaded = bool(self.loaded_weights[model_type])
+        # Apply OOD rejection only when real trained checkpoints are loaded.
         if is_ood and weights_loaded:
             return {
                 "status": "rejected",

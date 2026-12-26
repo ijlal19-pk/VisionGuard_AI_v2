@@ -47,6 +47,7 @@ def clear_cuda():
         torch.cuda.empty_cache()
 
 
+# Select balanced normal/glaucoma and masked/unmasked samples for fast CPU smoke testing.
 def select_smoke_indices(dataset, max_per_class_masked=4, max_per_class_unmasked=4):
     buckets = {(0, True): 0, (1, True): 0, (0, False): 0, (1, False): 0}
     limits = {
@@ -102,6 +103,7 @@ def build_train_eval_loader(cfg, batch_size, device, smoke_test=False):
     return DataLoader(train_eval_ds, batch_size=batch_size, shuffle=False, num_workers=num_workers, pin_memory=pin_memory)
 
 
+# Use separate learning rates so pretrained backbone weights adapt gently while heads converge quickly.
 def make_differential_optimizer(backbone_params, head_params, lr_backbone, lr_head, weight_decay):
     groups = []
     b_list = [p for p in backbone_params if p.requires_grad]

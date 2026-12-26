@@ -27,6 +27,7 @@ class MultiTaskLoss(nn.Module):
 
     def forward(self, pred_cls, target_cls, pred_seg, target_seg, has_mask):
         loss_cls = self.ce(pred_cls, target_cls)
+        # Compute Dice + BCE strictly over samples that include ground-truth masks.
         mask_idx = has_mask.nonzero(as_tuple=True)[0]
         if mask_idx.numel() > 0:
             ps = pred_seg[mask_idx]
@@ -51,6 +52,7 @@ class DistillationLoss(nn.Module):
         loss_gt, loss_cls, loss_seg = self.gt_loss(s_cls, target_cls, s_seg, target_seg, has_mask)
         t_prob = F.softmax(t_cls / self.temp, dim=1)
         s_log_prob = F.log_softmax(s_cls / self.temp, dim=1)
+        # Multiply KL divergence by T^2 so soft-target gradient magnitudes remain temperature-invariant.
         loss_kd_cls = F.kl_div(s_log_prob, t_prob, reduction="batchmean") * (self.temp ** 2)
 
         mask_idx = has_mask.nonzero(as_tuple=True)[0]

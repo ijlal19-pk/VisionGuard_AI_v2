@@ -64,6 +64,7 @@ class ResNet34CBAMMultiTask(nn.Module):
             for p in m.parameters():
                 p.requires_grad = True
 
+# Expose pooled 512-dim CBAM embeddings for training the lightweight MLP baseline.
     def extract_features(self, x):
         s = self.stem(x)
         l1 = self.layer1(s)
@@ -84,6 +85,7 @@ class ResNet34CBAMMultiTask(nn.Module):
         pooled = torch.flatten(self.avgpool(refined), 1)
         class_out = self.classifier(self.drop(pooled))
 
+# U-Net skip decoder predicting 2 segmentation channels: optic disc and optic cup.
         d1 = self.dec1(torch.cat([self.up1(refined), l3], dim=1))
         d2 = self.dec2(torch.cat([self.up2(d1), l2], dim=1))
         d3 = self.dec3(torch.cat([self.up3(d2), l1], dim=1))

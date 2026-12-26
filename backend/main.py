@@ -65,6 +65,7 @@ def metrics():
 @app.get("/api/plots/{filename}")
 def get_plot(filename: str):
     svc = _get_service()
+    # Enforce basename-only PNG lookup to block directory traversal requests.
     safe_name = Path(filename).name
     if safe_name != filename or not safe_name.lower().endswith(".png"):
         raise HTTPException(status_code=400, detail="Invalid plot filename")

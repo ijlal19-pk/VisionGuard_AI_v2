@@ -1,6 +1,7 @@
 import torch.nn as nn
 
 
+# Feedforward ANN baseline trained on frozen teacher embeddings (~0.51M params).
 class GlaucomaMLP(nn.Module):
     def __init__(self, in_dim=512, dropout=0.3):
         super().__init__()

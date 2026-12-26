@@ -29,6 +29,7 @@ class StackingEnsemble:
         x = np.array([[float(prob_dict[name]) for name in self.feature_names]], dtype=np.float64)
         return float(self.predict_proba(x)[0])
 
+# Serialize linear meta-weights as plain JSON to avoid pickle loading risks.
     def save(self, path):
         p = Path(path)
         p.parent.mkdir(parents=True, exist_ok=True)

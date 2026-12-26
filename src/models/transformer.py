@@ -2,6 +2,7 @@ import timm
 import torch.nn as nn
 
 
+# Data-efficient ViT backbone sized for small medical imaging datasets (~5.5M params).
 class DeiTTinyClassifier(nn.Module):
     def __init__(self, pretrained=True, drop_rate=0.2):
         super().__init__()

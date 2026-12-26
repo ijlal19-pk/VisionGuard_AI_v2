@@ -5,6 +5,7 @@ from torchvision import models
 from src.models.cbam import CBAM
 
 
+# EfficientNet-B0 encoder paired with bottleneck CBAM and lightweight skip decoder.
 class EfficientNetB0CBAMMultiTask(nn.Module):
     def __init__(self, pretrained=True, dropout=0.3):
         super().__init__()

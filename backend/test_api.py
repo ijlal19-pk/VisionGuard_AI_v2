@@ -19,6 +19,7 @@ def _make_png_bytes():
     return buf.getvalue()
 
 
+# Fetch a real held-out fundus sample so OOD rejection does not trigger on blank images.
 def _get_test_fundus_bytes(client):
     res = client.get("/api/samples")
     if res.status_code == 200:
