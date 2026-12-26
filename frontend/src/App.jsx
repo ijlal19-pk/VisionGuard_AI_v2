@@ -234,7 +234,7 @@ export default function App() {
       </main>
 
       <footer className="footer">
-        VisionGuard AI v2 &bull; NUTECH Islamabad &bull; Department of Artificial Intelligence &bull; Group #09
+        VisionGuard AI v2 &bull; Ophthalmic Glaucoma Screening &amp; Optic Nerve Analysis Suite
       </footer>
 
       {alert && (

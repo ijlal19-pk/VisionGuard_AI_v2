@@ -1,35 +1,27 @@
 # VisionGuard AI v2
 
-**Multi-Dataset Cross-Domain Glaucoma Screening via Multi-Task Knowledge Distillation, Data-Efficient Vision Transformers, Explainable AI, and Calibrated Stacking Ensembles**
+![PyTorch](https://img.shields.io/badge/PyTorch-2.x-EE4C2C?style=flat-square&logo=pytorch&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?style=flat-square&logo=fastapi&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)
+![Ensemble AUC](https://img.shields.io/badge/Ensemble_AUC--ROC-0.9775-0d9488?style=flat-square)
+![OD Dice](https://img.shields.io/badge/Optic_Disc_Dice-0.9487-10b981?style=flat-square)
+![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)
 
-**Institution:** National University of Technology (NUTECH), Islamabad, Pakistan  
-**Department:** Department of Artificial Intelligence  
-**Course:** Artificial Neural Networks & Deep Learning (ANN & DL)  
-**Submitted To:** Sir Syed Qasim Safeer Gardezi  
-
----
-
-## Group #09
-
-| Sr. | Student Name | Roll Number |
-| :---: | :--- | :--- |
-| 1 | Muhammad Ijlal Asif | F24607072 |
-| 2 | Syed Maaz Shah | F24607091 |
-| 3 | Muhammad Huzaifa Zaman | F24607096 |
-| 4 | Muhammad Ali Shah | F24607060 |
-| 5 | Muhammad Usman | F24607094 |
+**Multi-dataset cross-domain glaucoma screening platform combining multi-task optic disc/cup segmentation, knowledge distillation, data-efficient Vision Transformers, dual explainable AI, and a calibrated stacking ensemble.**
 
 ---
 
-## Scope Alignment with Instructor Feedback
+## Overview
 
-Proposal feedback emphasized focusing on **glaucoma classification and optic disc/cup segmentation first**, verifying that **all datasets carry the required labels and masks**, and avoiding over-scoping too many advanced architectures in one semester.
+VisionGuard AI v2 is an end-to-end ophthalmic imaging system designed to screen color retinal fundus photographs for glaucoma across heterogeneous clinical cameras and demographics. Rather than relying on a single oversized backbone or a single institutional dataset, the platform coordinates **four compact neural paradigms (~36.3M total parameters, ~12.1M deployed)** inside a reproducible PyTorch training pipeline, a FastAPI inference service, and a clinical React + Vite workstation.
 
-VisionGuard AI v2 directly implements that guidance:
-- **Verified Data First:** Automated pre-flight auditing (`data/audit_datasets.py`) validates every image, binary label, standardized Disc/Cup mask (`0 = cup`, `128 = disc`, `255 = background`), and ground-truth vertical CDR distribution before any model trains.
-- **Core Classification + Segmentation Upgraded:** Synchronized geometric image+mask augmentations replace the v1 image-only bug, and quantitative segmentation metrics (**Disc Dice, Cup Dice, Mean IoU, Vertical CDR MAE**) are computed across held-out validation and test masks.
-- **Right-Sized 36.3M Suite for 2,341 Images:** Avoids overfitting massive 95M+ backbones on ~1,586 training images while surpassing from-scratch tiny networks via ImageNet-pretrained compact architectures. Generative models (DCGAN, VAE) are intentionally deferred out of scope per instructor feedback.
-- **Zero Fake Data Policy:** Zero hardcoded metrics and zero dummy segmentation circle fallbacks in backend or frontend.
+### Key Engineering Highlights
+- **Automated 5-Dataset Verification:** Pre-flight auditing (`data/audit_datasets.py`) checks every image, label, standardized segmentation mask (`0 = cup`, `128 = disc`, `255 = background`), and ground-truth vertical Cup-to-Disc Ratio (vCDR) distribution prior to training.
+- **Joint Classification & Optic Disc/Cup Segmentation:** Synchronized geometric image+mask augmentations train multi-task U-Net decoders with selective masked Dice + BCE loss across partially annotated corpora.
+- **Accuracy vs. Resource Trade-Off:** Knowledge distillation compresses a `24.19M` ResNet-34 Teacher (`92.43 MB`) into a `6.08M` EfficientNet-B0 Student (`23.49 MB`) that matches or surpasses Teacher AUC-ROC (`0.9660` vs. `0.9640`) and Optic Cup Dice (`0.8689` vs. `0.8678`) at nearly `4×` smaller footprint.
+- **Multi-Paradigm Stacking Ensemble:** A 4-weight calibrated logistic meta-learner fuses probabilities from `EfficientNet-B0`, `DeiT-Tiny`, and a `0.51M` MLP baseline, pushing unseen test AUC-ROC to **`0.9775`** (`+1.15%` over the best single model).
+- **Dual Explainability & Safety Guardrails:** Side-by-side **Grad-CAM** (CBAM attention) and **Integrated Gradients** (Captum) overlays paired with automated vCDR risk staging, 3× Test-Time Augmentation (TTA), and Shannon Entropy Out-of-Distribution (OOD) rejection.
+- **Zero-Mock Authenticity:** All API endpoints, UI benchmarks, and segmentation overlays derive strictly from real trained checkpoints and verified evaluation JSON artifacts.
 
 ---
 
