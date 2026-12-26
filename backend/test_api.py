@@ -19,6 +19,17 @@ def _make_png_bytes():
     return buf.getvalue()
 
 
+def _get_test_fundus_bytes(client):
+    res = client.get("/api/samples")
+    if res.status_code == 200:
+        samples = res.json().get("samples") or []
+        if samples:
+            img_res = client.get(f"/api/samples/{samples[0]['id']}")
+            if img_res.status_code == 200:
+                return img_res.content
+    return _make_png_bytes()
+
+
 def test_health():
     with TestClient(app) as client:
         res = client.get("/api/health")
@@ -59,8 +70,8 @@ def test_samples_and_traversal_guard():
 
 
 def test_screen_all_models():
-    img_bytes = _make_png_bytes()
     with TestClient(app) as client:
+        img_bytes = _get_test_fundus_bytes(client)
         for model_name in ("student", "teacher", "transformer", "mlp", "ensemble"):
             enable_xai = model_name == "student"
             res = client.post(
@@ -79,8 +90,8 @@ def test_screen_all_models():
 
 
 def test_compare_endpoint():
-    img_bytes = _make_png_bytes()
     with TestClient(app) as client:
+        img_bytes = _get_test_fundus_bytes(client)
         res = client.post(
             "/api/compare?enable_tta=false",
             files={"file": ("test.png", img_bytes, "image/png")},
